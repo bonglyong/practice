@@ -1,0 +1,196 @@
+---
+globs: *.css,*.tsx
+description: 스타일링 및 UI 가이드라인
+---
+
+# 스타일링 및 UI 가이드라인
+
+## Tailwind CSS 사용 패턴
+
+### 반응형 디자인
+```tsx
+// 모바일 우선 접근법
+className="text-xl md:text-2xl lg:text-3xl"
+
+// 그리드 레이아웃
+className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+
+// 간격 조정
+className="gap-6 mb-12 py-20"
+```
+
+### 색상 시스템
+```tsx
+// 텍스트 색상
+className="text-foreground text-muted-foreground"
+
+// 배경 색상
+className="bg-background bg-secondary bg-muted"
+
+// 그라데이션
+className="bg-gradient-to-br from-background via-secondary to-muted"
+```
+
+## 컴포넌트 스타일링 패턴
+
+### 버튼 스타일
+```tsx
+// 기본 버튼
+<Button size="lg" className="text-lg px-8 py-6 rounded-full">
+
+// 아웃라인 버튼
+<Button variant="outline" size="lg" className="rounded-full px-6">
+
+// 호버 효과
+className="transition-all hover:scale-105"
+```
+
+### 카드 레이아웃
+```tsx
+// 그리드 카드
+className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+
+// 카드 내부 간격
+className="p-6 space-y-4"
+```
+
+## 애니메이션 패턴
+
+### 페이드 인 애니메이션
+```tsx
+className="animate-fade-in-up"
+className="animate-fade-in-up animation-delay-200"
+className="animate-fade-in-up animation-delay-400"
+```
+
+### 바운스 애니메이션
+```tsx
+className="animate-bounce"
+```
+
+### 호버 애니메이션
+```tsx
+className="transition-all hover:scale-105"
+```
+
+## 레이아웃 패턴
+
+### 컨테이너 레이아웃
+```tsx
+className="container mx-auto px-4"
+```
+
+### 풀스크린 섹션
+```tsx
+className="relative h-screen flex items-center justify-center"
+```
+
+### 중앙 정렬
+```tsx
+className="text-center"
+className="flex items-center justify-center"
+```
+
+## 타이포그래피
+
+### 제목 계층
+```tsx
+// 메인 제목
+className="text-5xl md:text-7xl lg:text-8xl font-bold"
+
+// 섹션 제목
+className="text-2xl md:text-3xl font-semibold"
+
+// 본문
+className="text-xl md:text-2xl lg:text-3xl"
+```
+
+### 텍스트 밸런스
+```tsx
+className="text-balance"
+```
+
+## 색상 및 테마
+
+### 다크/라이트 모드 지원
+```tsx
+// 테마별 색상 클래스 사용
+className="bg-background text-foreground"
+className="bg-muted text-muted-foreground"
+```
+
+### 상태별 색상
+```tsx
+// 대기질 상태
+className="text-green-600" // good
+className="text-yellow-600" // moderate  
+className="text-red-600" // poor
+```
+
+## 접근성 고려사항
+
+### 포커스 상태
+```tsx
+className="focus:outline-none focus:ring-2 focus:ring-primary"
+```
+
+### 스크린 리더 지원
+```tsx
+aria-label="Scroll down"
+```
+
+### 키보드 네비게이션
+```tsx
+// 버튼에 적절한 탭 인덱스
+tabIndex={0}
+```
+
+## 성능 최적화
+
+### CSS 클래스 최적화
+```tsx
+// 불필요한 클래스 제거
+// 조건부 클래스 사용
+className={`base-class ${condition ? 'conditional-class' : ''}`}
+```
+
+### 애니메이션 최적화
+```tsx
+// GPU 가속 활용
+className="transform-gpu"
+```
+
+## 모바일 최적화
+
+### 터치 친화적 크기
+```tsx
+// 최소 44px 터치 타겟
+className="min-h-[44px] min-w-[44px]"
+```
+
+### 모바일 레이아웃
+```tsx
+className="flex flex-col sm:flex-row"
+```
+
+## 커스텀 CSS 클래스
+
+### 글로벌 스타일
+[globals.css](mdc:app/globals.css)에서 커스텀 클래스 정의:
+
+```css
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animation-delay-200 {
+  animation-delay: 0.2s;
+}
+```
+
+### 유틸리티 클래스
+```tsx
+// 자주 사용되는 조합
+className="flex items-center justify-center gap-4"
+className="text-center py-20"
+```

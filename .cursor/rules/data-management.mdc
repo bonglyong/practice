@@ -1,0 +1,184 @@
+---
+globs: lib/*.ts,lib/*.tsx
+description: 데이터 관리 및 상태 관리 패턴 가이드
+---
+
+# 데이터 관리 및 상태 관리
+
+## 데이터 구조 정의
+
+### City 인터페이스
+[City 타입](mdc:lib/types.ts)은 도시의 모든 속성을 정의합니다:
+
+```typescript
+export interface City {
+  id: string                    // 고유 식별자
+  name: string                  // 한국어 도시명
+  nameEn: string               // 영어 도시명
+  country: string              // 한국어 국가명
+  countryEn: string           // 영어 국가명
+  continent: string           // 대륙 (asia, europe, etc.)
+  rank: number                // 순위
+  image: string               // 이미지 URL
+  costPerMonth: number        // 월 생활비 (USD)
+  internetSpeed: number       // 인터넷 속도 (Mbps)
+  rating: number              // 평점 (1-5)
+  temperature: number         // 평균 기온 (°C)
+  aqi: number                 // 대기질 지수
+  aqiStatus: "good" | "moderate" | "poor"  // 대기질 상태
+  weatherEmoji: string       // 날씨 이모지
+  slug: string               // URL 슬러그
+}
+```
+
+## 정적 데이터 관리
+
+### 도시 데이터 구조
+[data.ts](mdc:lib/data.ts)에서 30개 도시의 정적 데이터를 관리합니다:
+
+```typescript
+export const cities: City[] = [
+  {
+    id: "seoul-kr",
+    name: "서울",
+    nameEn: "Seoul",
+    country: "대한민국",
+    countryEn: "South Korea",
+    continent: "asia",
+    // ... 기타 속성들
+  },
+  // ... 29개 추가 도시
+]
+```
+
+### 대륙 분류
+8개 대륙으로 분류된 도시들:
+- `asia`: 아시아 (서울, 도쿄, 방콕, 싱가포르, 발리 등)
+- `europe`: 유럽 (리스본, 바르셀로나, 베를린, 프라하 등)
+- `north-america`: 북미 (뉴욕, 샌프란시스코, 토론토)
+- `latin-america`: 라틴아메리카 (멕시코시티, 부에노스아이레스, 메데인)
+- `africa`: 아프리카 (케이프타운)
+- `middle-east`: 중동 (두바이)
+- `oceania`: 오세아니아 (시드니, 오클랜드)
+
+## 상태 관리 (Zustand)
+
+### Store 구조
+[store.ts](mdc:lib/store.ts)에서 전역 상태를 관리합니다:
+
+```typescript
+interface CityStore {
+  selectedContinent: string
+  setSelectedContinent: (continent: string) => void
+}
+
+export const useCityStore = create<CityStore>((set) => ({
+  selectedContinent: "all",
+  setSelectedContinent: (continent) => set({ selectedContinent: continent }),
+}))
+```
+
+### 상태 사용 패턴
+
+#### 1. 상태 읽기
+```typescript
+const { selectedContinent } = useCityStore()
+```
+
+#### 2. 상태 업데이트
+```typescript
+const { setSelectedContinent } = useCityStore()
+
+// 대륙 변경
+setSelectedContinent("asia")
+```
+
+#### 3. 조건부 필터링
+```typescript
+const filteredCities = 
+  selectedContinent === "all" 
+    ? cities 
+    : cities.filter((city) => city.continent === selectedContinent)
+```
+
+## 데이터 필터링 패턴
+
+### 대륙별 필터링
+```typescript
+// 전체 도시 표시
+selectedContinent === "all" ? cities : cities.filter(city => city.continent === selectedContinent)
+```
+
+### 빈 결과 처리
+```typescript
+if (filteredCities.length === 0) {
+  return <EmptyState message="해당 대륙에 도시가 없습니다" />
+}
+```
+
+## 데이터 검증 및 타입 안전성
+
+### TypeScript 타입 체크
+- 모든 데이터는 `City` 인터페이스에 맞춰야 함
+- `continent` 값은 미리 정의된 대륙 목록과 일치해야 함
+- `aqiStatus`는 "good" | "moderate" | "poor" 중 하나여야 함
+
+### 데이터 일관성
+- `id`는 고유해야 함
+- `rank`는 숫자여야 함
+- `rating`은 1-5 범위 내여야 함
+- `costPerMonth`는 양수여야 함
+
+## 성능 최적화
+
+### 메모이제이션
+```typescript
+import { useMemo } from "react"
+
+const filteredCities = useMemo(() => 
+  selectedContinent === "all" 
+    ? cities 
+    : cities.filter(city => city.continent === selectedContinent),
+  [selectedContinent]
+)
+```
+
+### 지연 로딩
+```typescript
+// 필요시에만 데이터 로드
+const loadCityData = async (continent: string) => {
+  // API 호출 또는 데이터 필터링
+}
+```
+
+## 데이터 확장성
+
+### 새로운 도시 추가
+1. [data.ts](mdc:lib/data.ts)에 새 도시 객체 추가
+2. `City` 인터페이스 준수
+3. 고유한 `id`와 `slug` 생성
+4. 적절한 `continent` 값 설정
+
+### 새로운 대륙 추가
+1. [continent-filter.tsx](mdc:components/continent-filter.tsx)의 `continents` 배열에 추가
+2. 해당 대륙의 도시들을 [data.ts](mdc:lib/data.ts)에 추가
+
+## 에러 처리
+
+### 데이터 로딩 실패
+```typescript
+try {
+  const cities = await loadCities()
+  return cities
+} catch (error) {
+  console.error("도시 데이터 로딩 실패:", error)
+  return []
+}
+```
+
+### 빈 데이터 처리
+```typescript
+if (!cities || cities.length === 0) {
+  return <div>도시 데이터를 불러올 수 없습니다.</div>
+}
+```
